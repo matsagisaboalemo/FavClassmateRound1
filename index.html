@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistem E-Voting Pemilihan Siswa Favorit Kelas IX-B (29 Kandidat) - 1 Pemilih 1 Suara">
+    <title>Pemilihan Siswa Favorit Kelas IX-B - Sistem E-Voting Resmi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .candidate-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .candidate-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.15);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Header / Navbar -->
+    <header class="glass-header sticky top-0 z-40 border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchToVoterView()">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-primary-600 to-indigo-800 flex items-center justify-center text-white shadow-md shadow-primary-600/20">
+                    <i class="fa-solid fa-award text-lg sm:text-xl text-gold-400"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg text-slate-900 leading-tight tracking-tight">Pemilihan Siswa Favorit Kelas IX-B</h1>
+                    <p class="text-xs text-slate-500 font-medium hidden sm:block">Sistem E-Voting Terenkripsi & Rahasia • 29 Kandidat Kelas IX-B</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div id="voterBadgeStatus" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>E-Voting Aktif</span>
+                </div>
+
+                <button id="btnAdminHeader" onclick="handleAdminButtonClick()" class="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm">
+                    <i class="fa-solid fa-shield-halved text-gold-400"></i>
+                    <span id="btnAdminText">Login Admin</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow">
+        
+        <!-- ========================================== -->
+        <!-- 1. VOTER VIEW (HALAMAN PEMILIHAN)          -->
+        <!-- ========================================== -->
+        <section id="voterSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+            
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary-900 via-primary-800 to-indigo-900 text-white p-6 sm:p-10 mb-8 shadow-xl shadow-indigo-950/10">
+                <div class="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 bg-white/5 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-0 left-1/3 -mb-12 w-48 h-48 bg-gold-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                    <div class="max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-gold-400 text-xs font-semibold mb-4">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>Khusus Kelas IX-B • 1 Pemilih = 1 Suara • Hasil Rahasia (Admin)</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3 leading-tight">
+                            Tentukan Siswa Favorit Kelas IX-B Pilihanmu!
+                        </h2>
+                        <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                            Pilih satu dari <strong>29 kandidat siswa Kelas IX-B</strong> tahun ini. Setiap pemilih hanya berhak memberikan suara sebanyak <strong>satu kali</strong> menggunakan Nomor Induk Siswa (NIS) atau Nama Pemilih.
+                        </p>
+                    </div>
+
+                    <!-- Voter Identity Quick Card -->
+                    <div id="voterIdentityCard" class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 lg:w-96 shrink-0">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="voterIdInput" class="block text-xs font-semibold uppercase tracking-wider text-indigo-200">
+                                Identitas Pemilih (NIS / Nama) <span class="text-gold-400">*</span>
+                            </label>
+                            <span class="px-2.5 py-0.5 rounded-md bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[11px] font-bold">
+                                Kelas IX-B
+                            </span>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-indigo-200">
+                                <i class="fa-solid fa-id-card"></i>
+                            </div>
+                            <input type="text" id="voterIdInput" placeholder="Masukkan NIS atau Nama Lengkap Anda" 
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/95 text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-400 transition">
+                        </div>
+                        <p id="voterIdHelper" class="text-[11px] text-indigo-200 mt-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-info text-gold-400"></i>
+                            <span>Wajib diisi untuk validasi hak suara 1 kali (Kelas IX-B).</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Already Voted Notice Banner (Shown if current browser/user already voted) -->
+            <div id="alreadyVotedBanner" class="hidden mb-8 rounded-3xl bg-white border-2 border-emerald-200 p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 text-xl">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-xs font-bold mb-1">SUARA TERCATAT</span>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900">Terima Kasih! Anda Telah Menggunakan Hak Pilih</h3>
+                            <p class="text-slate-600 text-sm mt-1 leading-relaxed">
+                                Suara Anda untuk <strong id="votedCandidateNameDisplay" class="text-primary-700">-</strong> (ID Pemilih: <span id="votedVoterIdDisplay" class="font-mono font-semibold text-slate-800">-</span>) telah tersimpan secara rahasia. Sesuai ketentuan panitia, <strong>hasil perolehan suara tidak ditampilkan kepada pemilih</strong> dan akan dikirimkan langsung ke email resmi panitia/admin.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 w-full md:w-auto justify-end">
+                        <span class="text-xs text-slate-400 bg-slate-100 px-3 py-2 rounded-xl font-medium">
+                            <i class="fa-solid fa-eye-slash mr-1"></i> Hasil Dikunci Panitia
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search & Locked Class Bar -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 mb-6 shadow-sm flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                <div class="relative flex-grow">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <input type="text" id="searchInput" oninput="filterCandidates()" placeholder="Cari nama kandidat Kelas IX-B atau nomor urut (1-29)..." 
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition">
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 shrink-0">
+                    <div class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200/80 text-xs font-bold text-indigo-800">
+                        <i class="fa-solid fa-school text-primary-600"></i>
+                        <span>Kelas Terkunci: <strong class="text-primary-700">IX-B</strong></span>
+                    </div>
+
+                    <div class="flex items-center justify-between sm:justify-center px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs font-semibold text-slate-600">
+                        <span>Menampilkan <strong id="visibleCount" class="text-primary-600">29</strong> dari 29 Kandidat</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Candidates Grid (29 Cards) -->
+            <div id="candidatesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                <!-- Cards rendered dynamically via JS -->
+            </div>
+
+            <!-- Empty Search State -->
+            <div id="emptySearchState" class="hidden text-center py-16 bg-white rounded-3xl border border-slate-200">
+                <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-solid fa-user-slash"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800">Kandidat Tidak Ditemukan</h3>
+                <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Tidak ada kandidat yang cocok dengan kata kunci yang Anda masukkan.</p>
+                <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-primary-50 text-primary-700 font-semibold text-sm hover:bg-primary-100 transition">
+                    Reset Pencarian
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2. ADMIN DASHBOARD VIEW (TERPROTEKSI)      -->
+        <!-- ========================================== -->
+        <section id="adminSection" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+            
+            <!-- Admin Header Bar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold mb-2">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>PANEL ADMINISTRATOR RAHASIA • KELAS IX-B</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Rekapitulasi Hasil Pemilihan Kelas IX-B</h2>
+                    <p class="text-sm text-slate-500 mt-0.5">Data perolehan suara real-time untuk 29 kandidat siswa favorit Kelas IX-B.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="switchToVoterView()" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-sm font-semibold transition inline-flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Halaman Voting</span>
+                    </button>
+                    <button onclick="openResetModal()" class="px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-sm font-semibold transition inline-flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Reset Data</span>
+                    </button>
+                    <button onclick="logoutAdmin()" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-sm font-semibold transition inline-flex items-center gap-2">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Keluar Admin</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Suara Masuk</span>
+                        <div class="w-9 h-9 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center">
+                            <i class="fa-solid fa-box-ballot"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-extrabold text-slate-900" id="statTotalVotes">0</div>
+                    <p class="text-xs text-slate-500 mt-1">Dari <span id="statRegisteredVoters">0</span> pemilih unik tervalidasi</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Tingkat Partisipasi</span>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i class="fa-solid fa-chart-pie"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-extrabold text-emerald-600" id="statParticipation">0%</div>
+                    <p class="text-xs text-slate-500 mt-1">Target kuorum DPT Kelas IX-B: <span id="statTargetDpt">29</span> siswa</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Peringkat 1 Sementara</span>
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                    </div>
+                    <div class="text-lg font-extrabold text-slate-900 truncate" id="statTopCandidate">Belum ada suara</div>
+                    <p class="text-xs text-amber-600 font-semibold mt-1" id="statTopCandidateVotes">0 suara (0%)</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Jumlah Kandidat</span>
+                        <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-extrabold text-slate-900">29</div>
+                    <p class="text-xs text-slate-500 mt-1">Seluruh siswa aktif Kelas IX-B</p>
+                </div>
+            </div>
+
+            <!-- Email Report Dispatcher Card -->
+            <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 mb-8 shadow-lg">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-6">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-gold-400 text-xs font-semibold mb-3">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>DISTRIBUSI LAPORAN RESMI</span>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-bold mb-2">Kirim Rekap Hasil Voting ke Email</h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            Sistem akan menyusun berita acara lengkap berisi perolehan suara seluruh <strong>29 kandidat Kelas IX-B</strong>, persentase, serta stempel waktu rekapitulasi dan mengirimkannya ke alamat email tujuan.
+                        </p>
+                    </div>
+
+                    <div class="lg:col-span-6 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5">
+                        <label for="adminEmailInput" class="block text-xs font-semibold uppercase tracking-wider text-indigo-200 mb-2">
+                            Alamat Email Penerima Laporan
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="email" id="adminEmailInput" value="panitia.osis@sekolah.sch.id" placeholder="Masukkan email tujuan..." 
+                                class="flex-grow px-4 py-3 rounded-xl bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-400">
+                            <button onclick="sendResultsToEmail()" id="btnSendEmail"
+                                class="px-5 py-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-slate-950 font-bold text-sm transition shadow-md flex items-center justify-center gap-2 shrink-0">
+                                <i class="fa-solid fa-envelope-circle-check"></i>
+                                <span>Kirim Hasil ke Email</span>
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-white/10 text-xs text-slate-300">
+                            <span id="lastEmailSentStatus"><i class="fa-regular fa-clock mr-1"></i> Siap mengirim laporan rekapitulasi</span>
+                            <button onclick="copyReportToClipboard()" class="text-gold-400 hover:text-gold-300 font-semibold inline-flex items-center gap-1.5 underline underline-offset-2">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Salin Teks Laporan</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs for Admin Content: Ranking & Visualization vs Candidate Management vs Voter Log -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="border-b border-slate-200 px-6 pt-4 flex flex-wrap gap-2">
+                    <button onclick="switchAdminTab('ranking')" id="tabBtnRanking" class="admin-tab-btn px-4 py-3 text-sm font-bold border-b-2 border-primary-600 text-primary-600 transition">
+                        <i class="fa-solid fa-ranking-star mr-1.5"></i> Peringkat & Grafik (29 Kandidat)
+                    </button>
+                    <button onclick="switchAdminTab('manage')" id="tabBtnManage" class="admin-tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+                        <i class="fa-solid fa-user-pen mr-1.5"></i> Kelola Data Kandidat
+                    </button>
+                    <button onclick="switchAdminTab('logs')" id="tabBtnLogs" class="admin-tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+                        <i class="fa-solid fa-list-check mr-1.5"></i> Log Pemilih Masuk (<span id="logCountBadge">0</span>)
+                    </button>
+                </div>
+
+                <!-- Tab 1: Ranking & Bar Chart -->
+                <div id="adminTabRanking" class="p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                        <div>
+                            <h4 class="text-base font-bold text-slate-900">Klasemen Perolehan Suara Kelas IX-B</h4>
+                            <p class="text-xs text-slate-500">Diurutkan otomatis berdasarkan jumlah suara terbanyak.</p>
+                        </div>
+                        <button onclick="simulateSampleVotes()" class="px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold transition inline-flex items-center gap-1.5 self-start sm:self-auto">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Simulasi +25 Suara Demo</span>
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                    <th class="py-3 px-4 w-16 text-center">Peringkat</th>
+                                    <th class="py-3 px-4 w-20">No. Urut</th>
+                                    <th class="py-3 px-4">Nama Kandidat</th>
+                                    <th class="py-3 px-4 w-28">Kelas</th>
+                                    <th class="py-3 px-4 w-1/3">Grafik Perolehan</th>
+                                    <th class="py-3 px-4 w-28 text-right">Suara</th>
+                                    <th class="py-3 px-4 w-24 text-right">Persentase</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminRankingTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Rows rendered via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Manage Candidates -->
+                <div id="adminTabManage" class="hidden p-6">
+                    <div class="mb-4">
+                        <h4 class="text-base font-bold text-slate-900">Daftar 29 Kandidat Terdaftar (Kelas IX-B)</h4>
+                        <p class="text-xs text-slate-500">Anda dapat memperbarui nama atau moto/visi masing-masing kandidat.</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                    <th class="py-3 px-4 w-20">No. Urut</th>
+                                    <th class="py-3 px-4">Nama Lengkap</th>
+                                    <th class="py-3 px-4">Kelas</th>
+                                    <th class="py-3 px-4">Moto / Visi</th>
+                                    <th class="py-3 px-4 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminManageTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Rows rendered via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Voter Audit Logs -->
+                <div id="adminTabLogs" class="hidden p-6">
+                    <div class="mb-4 flex items-center justify-between">
+                        <div>
+                            <h4 class="text-base font-bold text-slate-900">Log Aktivitas Pemilih Tervalidasi</h4>
+                            <p class="text-xs text-slate-500">Mencatat identitas pemilih dan waktu pemilihan (pilihan tetap dirahasiakan).</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                    <th class="py-3 px-4">Waktu Voting</th>
+                                    <th class="py-3 px-4">Identitas Pemilih (NIS / Nama)</th>
+                                    <th class="py-3 px-4">Status Hak Suara</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminLogsTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Rows rendered via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200/80 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <p class="font-medium">&copy; 2026 Panitia Pemilihan Siswa Favorit Kelas IX-B. Hak Cipta Dilindungi.</p>
+            <p class="flex items-center gap-2">
+                <i class="fa-solid fa-shield-check text-emerald-600"></i>
+                <span>Prinsip Luber Jurdil • 1 Pemilih 1 Suara • Hasil Rahasia</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- MODALS                                     -->
+    <!-- ========================================== -->
+
+    <!-- 1. Confirm Vote Modal -->
+    <div id="confirmVoteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="text-center">
+                <div id="modalCandidateAvatar" class="w-20 h-20 rounded-2xl mx-auto mb-4 flex items-center justify-center text-2xl font-extrabold text-white shadow-lg">
+                    AR
+                </div>
+                <span id="modalCandidateNumber" class="inline-block px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-bold mb-2">Kandidat No. 01</span>
+                <h3 id="modalCandidateName" class="text-xl font-extrabold text-slate-900">Nama Kandidat</h3>
+                <p id="modalCandidateClass" class="text-xs font-semibold text-slate-500 mt-0.5">Kelas IX-B</p>
+            </div>
+
+            <div class="my-6 p-4 rounded-2xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900 space-y-1.5">
+                <p class="font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                    <span>Konfirmasi Penting (1x Kesempatan):</span>
+                </p>
+                <p class="leading-relaxed">
+                    Anda akan memberikan suara menggunakan ID <strong id="modalVoterIdConfirm" class="underline">-</strong>. Pilihan <strong>tidak dapat diubah atau dibatalkan</strong> setelah dikirim.
+                </p>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="closeConfirmModal()" class="flex-1 py-3 px-4 rounded-xl border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 transition">
+                    Batal
+                </button>
+                <button onclick="submitConfirmedVote()" class="flex-1 py-3 px-4 rounded-xl bg-primary-600 text-white font-bold text-sm hover:bg-primary-700 shadow-lg shadow-primary-600/25 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-check-to-slot"></i>
+                    <span>Ya, Kirim Suara</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Thank You Modal (No Results Shown to Voter) -->
+    <div id="thankYouModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center border border-slate-100">
+            <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-5 text-4xl shadow-inner">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3 class="text-2xl font-extrabold text-slate-900 mb-2">Suara Berhasil Direkam!</h3>
+            <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                Terima kasih telah berpartisipasi dalam <strong>Pemilihan Siswa Favorit Kelas IX-B</strong>. Demi menjaga kerahasiaan pemilihan, hasil perolehan suara hanya dapat diakses oleh Admin dan akan dikirimkan resmi melalui email panitia.
+            </p>
+            <button onclick="closeThankYouModal()" class="w-full py-3.5 px-5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition">
+                Selesai & Tutup
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. Admin Login Modal (PIN Disembunyikan) -->
+    <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 text-gold-400 flex items-center justify-center">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">Akses Khusus Admin</h3>
+                        <p class="text-xs text-slate-500">Masukkan PIN untuk melihat hasil & kirim email</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminLoginModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label for="adminPinInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">PIN Keamanan Admin</label>
+                    <input type="password" id="adminPinInput" placeholder="Masukkan PIN Admin..." required
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/20">
+                    <p class="text-[11px] text-slate-400 mt-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-lock text-slate-400"></i>
+                        <span>Hanya panitia/admin berwenang yang memiliki PIN akses ini.</span>
+                    </p>
+                </div>
+
+                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition shadow-md">
+                    Buka Rekapitulasi Hasil
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Edit Candidate Modal -->
+    <div id="editCandidateModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-lg font-extrabold text-slate-900">Edit Kandidat #<span id="editCandNum">01</span></h3>
+                <button onclick="closeEditCandidateModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="saveCandidateEdit(event)" class="space-y-4">
+                <input type="hidden" id="editCandId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Nama Lengkap Kandidat</label>
+                    <input type="text" id="editCandName" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:border-primary-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Kelas / Jurusan (Terkunci)</label>
+                    <input type="text" id="editCandClass" value="IX-B" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-600 text-sm font-bold cursor-not-allowed">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Moto / Visi Singkat</label>
+                    <textarea id="editCandMotto" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:border-primary-600"></textarea>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeEditCandidateModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50">Batal</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-primary-600 text-white font-bold text-sm hover:bg-primary-700">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. Reset Data Confirmation Modal -->
+    <div id="resetDataModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center border border-slate-100">
+            <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 mb-2">Reset Seluruh Data Voting?</h3>
+            <p class="text-sm text-slate-600 mb-6">
+                Tindakan ini akan menghapus semua perolehan suara masuk, daftar pemilih yang sudah memilih, dan mengembalikan status perangkat ini agar dapat melakukan uji coba pemilihan ulang.
+            </p>
+            <div class="flex gap-3">
+                <button onclick="closeResetModal()" class="flex-1 py-3 rounded-xl border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50">Batal</button>
+                <button onclick="executeResetData()" class="flex-1 py-3 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700">Ya, Reset Semua</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Email Report Preview Modal -->
+    <div id="emailReportModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                        <i class="fa-solid fa-envelope-circle-check text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">Laporan Siap Dikirim ke Email</h3>
+                        <p class="text-xs text-slate-500">Tujuan: <strong id="modalTargetEmail" class="text-slate-800">-</strong></p>
+                    </div>
+                </div>
+                <button onclick="closeEmailReportModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="my-4 overflow-y-auto flex-grow">
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Pratinjau Isi Berita Acara Email:</label>
+                <pre id="emailReportPreviewText" class="w-full p-4 rounded-2xl bg-slate-900 text-slate-100 text-xs font-mono whitespace-pre-wrap leading-relaxed border border-slate-700"></pre>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row gap-3 justify-end">
+                <button onclick="copyReportToClipboard()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-bold transition inline-flex items-center justify-center gap-2">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Salin Laporan</span>
+                </button>
+                <a id="mailtoActionLink" href="#" target="_blank" class="px-5 py-2.5 rounded-xl bg-primary-600 text-white hover:bg-primary-700 text-sm font-bold transition inline-flex items-center justify-center gap-2 shadow-md">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Buka Aplikasi Email & Kirim</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // ==========================================
+        // DATA & CONFIGURATION (29 CANDIDATES IX-B)
+        // ==========================================
+        const ADMIN_PIN = "admin2026";
+        const FIXED_CLASS = "IX-B";
+        const STORAGE_KEYS = {
+            CANDIDATES: 'evoting_ixb_29_candidates_v2',
+            VOTES: 'evoting_ixb_29_votes_v2',
+            VOTED_IDS: 'evoting_ixb_29_voted_ids_v2',
+            DEVICE_VOTED: 'evoting_ixb_29_device_voted_v2',
+            ADMIN_LOGGED_IN: 'evoting_ixb_29_admin_session_v2'
+        };
+
+        const AVATAR_GRADIENTS = [
+            'from-indigo-500 to-blue-600',
+            'from-emerald-500 to-teal-600',
+            'from-amber-500 to-orange-600',
+            'from-rose-500 to-pink-600',
+            'from-purple-500 to-indigo-600',
+            'from-cyan-500 to-sky-600',
+            'from-fuchsia-500 to-purple-600',
+            'from-teal-500 to-emerald-600'
+        ];
+
+        // 29 Exact Candidates for Kelas IX-B
+        const DEFAULT_CANDIDATES = [
+            { id: 1, name: "AFIQAH RAMADHANI IYABU", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 01" },
+            { id: 2, name: "ALYA ANDINI BIYA", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 02" },
+            { id: 3, name: "AMIRA AMALIA KADIR", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 03" },
+            { id: 4, name: "ANNISA MAHARANI HUMENA", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 04" },
+            { id: 5, name: "ATHAYA QUEENSHA AL- GHADIZA RUSLAND", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 05" },
+            { id: 6, name: "AURA ZHAFIRA U. ALAM", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 06" },
+            { id: 7, name: "DWI WIBOWO", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 07" },
+            { id: 8, name: "ELSA DEVINA", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 08" },
+            { id: 9, name: "HANNAH KHAIRUNNISA SAU", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 09" },
+            { id: 10, name: "MOH. FAZRIL SALIKO", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 10" },
+            { id: 11, name: "MOH. FAZZAR KASIM", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 11" },
+            { id: 12, name: "MOHAMAD FIKRIANSYAH TAHA", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 12" },
+            { id: 13, name: "MOHAMAD HAZRIL JADJITALA", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 13" },
+            { id: 14, name: "MUHAMAD CAKRABUANA IBRAHIM", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 14" },
+            { id: 15, name: "MUHAMMAD IQBAL ADAM", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 15" },
+            { id: 16, name: "MUHAMMAD RIZAL RAMADHAN MOPANGGA", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 16" },
+            { id: 17, name: "MURFI'AH MUHARAINI HAJAR SAKO", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 17" },
+            { id: 18, name: "MUTIARA HARUN", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 18" },
+            { id: 19, name: "NAHDIATUN NAZWA AMILI", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 19" },
+            { id: 20, name: "NAILA SALSABILA HAMIM", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 20" },
+            { id: 21, name: "NIZMA ALHABSI", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 21" },
+            { id: 22, name: "NUR AINUL DUNDA", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 22" },
+            { id: 23, name: "PUTRI SEPTIANI NGABITO", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 23" },
+            { id: 24, name: "RAHMATIKA DAUD", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 24" },
+            { id: 25, name: "REGINA MELINDA LAHAY", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 25" },
+            { id: 26, name: "RIFKA NARIRATI PUTRI DJAFAR", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 26" },
+            { id: 27, name: "SIGIT D PUWANGOLO", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 27" },
+            { id: 28, name: "STEFANI BARUADI", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 28" },
+            { id: 29, name: "ULFAH NABILA SAKINAH", class: "IX-B", motto: "Kandidat Siswa Favorit Kelas IX-B • No. Urut 29" }
+        ];
+
+        // Application State
+        let candidates = [];
+        let votesMap = {}; // { candidateId: count }
+        let votedRecords = []; // [{ voterId, timestamp }]
+        let deviceVoteStatus = null; // { voterId, candidateId, candidateName, timestamp }
+        let selectedCandidateForModal = null;
+        let isAdminAuthenticated = false;
+
+        // ==========================================
+        // INITIALIZATION & STORAGE MANAGEMENT
+        // ==========================================
+        function initApp() {
+            try {
+                // Load Candidates (Ensure class is always IX-B)
+                const savedCandidates = localStorage.getItem(STORAGE_KEYS.CANDIDATES);
+                candidates = savedCandidates ? JSON.parse(savedCandidates) : JSON.parse(JSON.stringify(DEFAULT_CANDIDATES));
+                candidates = candidates.map(c => ({ ...c, class: FIXED_CLASS }));
+
+                // Load Votes
+                const savedVotes = localStorage.getItem(STORAGE_KEYS.VOTES);
+                if (savedVotes) {
+                    votesMap = JSON.parse(savedVotes);
+                } else {
+                    candidates.forEach(c => { votesMap[c.id] = 0; });
+                }
+
+                // Load Voted Voter IDs
+                const savedVotedIds = localStorage.getItem(STORAGE_KEYS.VOTED_IDS);
+                votedRecords = savedVotedIds ? JSON.parse(savedVotedIds) : [];
+
+                // Load Device Vote Lock
+                const savedDeviceStatus = localStorage.getItem(STORAGE_KEYS.DEVICE_VOTED);
+                deviceVoteStatus = savedDeviceStatus ? JSON.parse(savedDeviceStatus) : null;
+
+                // Load Admin Session
+                isAdminAuthenticated = sessionStorage.getItem(STORAGE_KEYS.ADMIN_LOGGED_IN) === 'true';
+
+                updateUIState();
+            } catch (error) {
+                console.error("Gagal memuat data penyimpanan:", error);
+                showToast("Terjadi kendala memuat data lokal, menggunakan mode default.", "error");
+            }
+        }
+
+        function saveStateToStorage() {
+            localStorage.setItem(STORAGE_KEYS.CANDIDATES, JSON.stringify(candidates));
+            localStorage.setItem(STORAGE_KEYS.VOTES, JSON.stringify(votesMap));
+            localStorage.setItem(STORAGE_KEYS.VOTED_IDS, JSON.stringify(votedRecords));
+            if (deviceVoteStatus) {
+                localStorage.setItem(STORAGE_KEYS.DEVICE_VOTED, JSON.stringify(deviceVoteStatus));
+            } else {
+                localStorage.removeItem(STORAGE_KEYS.DEVICE_VOTED);
+            }
+        }
+
+        function updateUIState() {
+            // Update Header Admin Button
+            const btnAdminText = document.getElementById('btnAdminText');
+            if (isAdminAuthenticated) {
+                btnAdminText.textContent = "Dashboard Admin";
+            } else {
+                btnAdminText.textContent = "Login Admin";
+            }
+
+            // Update Voter Lock Banner
+            const alreadyVotedBanner = document.getElementById('alreadyVotedBanner');
+            const voterIdInput = document.getElementById('voterIdInput');
+
+            if (deviceVoteStatus) {
+                alreadyVotedBanner.classList.remove('hidden');
+                document.getElementById('votedCandidateNameDisplay').textContent = `#${String(deviceVoteStatus.candidateId).padStart(2, '0')} ${deviceVoteStatus.candidateName}`;
+                document.getElementById('votedVoterIdDisplay').textContent = deviceVoteStatus.voterId;
+                
+                voterIdInput.value = deviceVoteStatus.voterId;
+                voterIdInput.disabled = true;
+                voterIdInput.classList.add('bg-slate-200', 'text-slate-500', 'cursor-not-allowed');
+                document.getElementById('voterIdHelper').innerHTML = `<i class="fa-solid fa-lock text-emerald-400"></i> <span>Perangkat & ID ini telah terkunci (Sudah Memilih).</span>`;
+            } else {
+                alreadyVotedBanner.classList.add('hidden');
+                voterIdInput.disabled = false;
+                voterIdInput.classList.remove('bg-slate-200', 'text-slate-500', 'cursor-not-allowed');
+                document.getElementById('voterIdHelper').innerHTML = `<i class="fa-solid fa-circle-info text-gold-400"></i> <span>Wajib diisi untuk validasi hak suara 1 kali (Kelas IX-B).</span>`;
+            }
+
+            renderCandidatesGrid(candidates);
+
+            if (isAdminAuthenticated) {
+                renderAdminDashboard();
+            }
+        }
+
+        // ==========================================
+        // HELPER FUNCTIONS
+        // ==========================================
+        function getInitials(name) {
+            const parts = name.trim().split(/\s+/);
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+
+        function getGradientByIndex(index) {
+            return AVATAR_GRADIENTS[index % AVATAR_GRADIENTS.length];
+        }
+
+        function formatDateTime(isoString) {
+            const d = new Date(isoString);
+            return d.toLocaleString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: 'bg-emerald-900 text-white border-emerald-700',
+                error: 'bg-rose-900 text-white border-rose-700',
+                warning: 'bg-amber-900 text-white border-amber-700',
+                info: 'bg-slate-900 text-white border-slate-700'
+            };
+
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-rose-400',
+                warning: 'fa-triangle-exclamation text-amber-400',
+                info: 'fa-circle-info text-indigo-400'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium transform transition-all duration-300 translate-x-full opacity-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i>
+                <span class="leading-snug">${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-x-full', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        // ==========================================
+        // VOTER VIEW RENDERING & FILTERING
+        // ==========================================
+        function renderCandidatesGrid(listToRender) {
+            const grid = document.getElementById('candidatesGrid');
+            const emptyState = document.getElementById('emptySearchState');
+            const visibleCountEl = document.getElementById('visibleCount');
+
+            visibleCountEl.textContent = listToRender.length;
+
+            if (listToRender.length === 0) {
+                grid.innerHTML = '';
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            const isLocked = Boolean(deviceVoteStatus);
+
+            grid.innerHTML = listToRender.map((cand) => {
+                const numFormatted = String(cand.id).padStart(2, '0');
+                const initials = getInitials(cand.name);
+                const gradient = getGradientByIndex(cand.id - 1);
+                const isMyChoice = deviceVoteStatus && deviceVoteStatus.candidateId === cand.id;
+
+                let buttonHtml = '';
+                if (isMyChoice) {
+                    buttonHtml = `
+                        <button disabled class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-default shadow-sm">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span>Pilihan Anda</span>
+                        </button>
+                    `;
+                } else if (isLocked) {
+                    buttonHtml = `
+                        <button disabled class="w-full py-2.5 px-4 rounded-xl bg-slate-100 text-slate-400 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-not-allowed">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>Hak Suara Terpakai</span>
+                        </button>
+                    `;
+                } else {
+                    buttonHtml = `
+                        <button onclick="initiateVote(${cand.id})" class="w-full py-2.5 px-4 rounded-xl bg-primary-50 text-primary-700 hover:bg-primary-600 hover:text-white font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 group-hover:shadow-md">
+                            <i class="fa-solid fa-check-to-slot"></i>
+                            <span>Pilih Kandidat #${numFormatted}</span>
+                        </button>
+                    `;
+                }
+
+                return `
+                    <div class="candidate-card group bg-white rounded-2xl border ${isMyChoice ? 'border-emerald-400 ring-2 ring-emerald-500/20' : 'border-slate-200/90'} p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-4">
+                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${gradient} text-white flex items-center justify-center font-extrabold text-lg shadow-md shrink-0">
+                                    ${initials}
+                                </div>
+                                <span class="px-3 py-1 rounded-xl bg-slate-900 text-gold-400 font-extrabold text-xs tracking-wider shadow-sm">
+                                    NO. ${numFormatted}
+                                </span>
+                            </div>
+
+                            <div class="mb-3">
+                                <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-bold mb-1.5">
+                                    ${cand.class}
+                                </span>
+                                <h3 class="font-bold text-slate-900 text-base leading-snug group-hover:text-primary-700 transition-colors">
+                                    ${cand.name}
+                                </h3>
+                            </div>
+
+                            <p class="text-xs text-slate-500 italic leading-relaxed mb-5 line-clamp-3">
+                                "${cand.motto}"
+                            </p>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100">
+                            ${buttonHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterCandidates() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+
+            const filtered = candidates.filter(c => {
+                return (
+                    c.name.toLowerCase().includes(query) ||
+                    c.motto.toLowerCase().includes(query) ||
+                    String(c.id).padStart(2, '0').includes(query) ||
+                    String(c.id) === query
+                );
+            });
+
+            renderCandidatesGrid(filtered);
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            renderCandidatesGrid(candidates);
+        }
+
+        // ==========================================
+        // VOTING FLOW & 1-VOTE VALIDATION
+        // ==========================================
+        function initiateVote(candidateId) {
+            // Check 1: Device already voted
+            if (deviceVoteStatus) {
+                showToast("Perangkat ini sudah digunakan untuk memberikan suara!", "error");
+                return;
+            }
+
+            // Check 2: Validate Voter ID input
+            const voterInputEl = document.getElementById('voterIdInput');
+            const rawVoterId = voterInputEl.value.trim();
+
+            if (!rawVoterId || rawVoterId.length < 3) {
+                showToast("Silakan masukkan NIS atau Nama Lengkap Anda (minimal 3 karakter) pada kolom di atas sebelum memilih.", "warning");
+                voterInputEl.focus();
+                voterInputEl.classList.add('ring-2', 'ring-rose-500');
+                setTimeout(() => voterInputEl.classList.remove('ring-2', 'ring-rose-500'), 2000);
+                return;
+            }
+
+            // Check 3: Check if this NIS/Name has already voted in records
+            const normalizedVoterId = rawVoterId.toLowerCase();
+            const alreadyExists = votedRecords.some(rec => rec.voterId.toLowerCase() === normalizedVoterId);
+            if (alreadyExists) {
+                showToast(`Identitas "${rawVoterId}" sudah tercatat pernah memilih sebelumnya! Setiap pemilih hanya berhak 1 suara.`, "error");
+                return;
+            }
+
+            // Open Confirmation Modal
+            const cand = candidates.find(c => c.id === candidateId);
+            if (!cand) return;
+
+            selectedCandidateForModal = cand;
+            const numFormatted = String(cand.id).padStart(2, '0');
+            const avatarEl = document.getElementById('modalCandidateAvatar');
+            
+            avatarEl.className = `w-20 h-20 rounded-2xl mx-auto mb-4 flex items-center justify-center text-2xl font-extrabold text-white shadow-lg bg-gradient-to-br ${getGradientByIndex(cand.id - 1)}`;
+            avatarEl.textContent = getInitials(cand.name);
+
+            document.getElementById('modalCandidateNumber').textContent = `Kandidat No. ${numFormatted}`;
+            document.getElementById('modalCandidateName').textContent = cand.name;
+            document.getElementById('modalCandidateClass').textContent = `Kelas ${FIXED_CLASS}`;
+            document.getElementById('modalVoterIdConfirm').textContent = `${rawVoterId} (${FIXED_CLASS})`;
+
+            const modal = document.getElementById('confirmVoteModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmVoteModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            selectedCandidateForModal = null;
+        }
+
+        function submitConfirmedVote() {
+            if (!selectedCandidateForModal) return;
+
+            const rawVoterId = document.getElementById('voterIdInput').value.trim();
+            const cand = selectedCandidateForModal;
+            const nowIso = new Date().toISOString();
+
+            // Record vote
+            votesMap[cand.id] = (votesMap[cand.id] || 0) + 1;
+            votedRecords.unshift({
+                voterId: rawVoterId,
+                timestamp: nowIso
+            });
+
+            deviceVoteStatus = {
+                voterId: rawVoterId,
+                candidateId: cand.id,
+                candidateName: cand.name,
+                timestamp: nowIso
+            };
+
+            saveStateToStorage();
+            closeConfirmModal();
+            updateUIState();
+
+            // Show Thank You Modal (Explicitly hiding vote counts)
+            const tyModal = document.getElementById('thankYouModal');
+            tyModal.classList.remove('hidden');
+            tyModal.classList.add('flex');
+        }
+
+        function closeThankYouModal() {
+            const tyModal = document.getElementById('thankYouModal');
+            tyModal.classList.add('hidden');
+            tyModal.classList.remove('flex');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // ADMIN AUTHENTICATION & NAVIGATION
+        // ==========================================
+        function handleAdminButtonClick() {
+            if (isAdminAuthenticated) {
+                switchToAdminView();
+            } else {
+                const modal = document.getElementById('adminLoginModal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.getElementById('adminPinInput').value = '';
+                setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+            }
+        }
+
+        function closeAdminLoginModal() {
+            const modal = document.getElementById('adminLoginModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const inputPin = document.getElementById('adminPinInput').value.trim();
+            if (inputPin === ADMIN_PIN) {
+                isAdminAuthenticated = true;
+                sessionStorage.setItem(STORAGE_KEYS.ADMIN_LOGGED_IN, 'true');
+                closeAdminLoginModal();
+                updateUIState();
+                switchToAdminView();
+                showToast("Login Admin berhasil. Selamat datang di Dashboard Rekapitulasi.", "success");
+            } else {
+                showToast("PIN Admin salah! Akses ditolak.", "error");
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminAuthenticated = false;
+            sessionStorage.removeItem(STORAGE_KEYS.ADMIN_LOGGED_IN);
+            updateUIState();
+            switchToVoterView();
+            showToast("Anda telah keluar dari sesi Admin.", "info");
+        }
+
+        function switchToAdminView() {
+            if (!isAdminAuthenticated) {
+                handleAdminButtonClick();
+                return;
+            }
+            document.getElementById('voterSection').classList.add('hidden');
+            document.getElementById('adminSection').classList.remove('hidden');
+            renderAdminDashboard();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchToVoterView() {
+            document.getElementById('adminSection').classList.add('hidden');
+            document.getElementById('voterSection').classList.remove('hidden');
+            filterCandidates();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // ADMIN DASHBOARD RENDERING & ACTIONS
+        // ==========================================
+        function getSortedResults() {
+            const totalVotes = Object.values(votesMap).reduce((sum, val) => sum + val, 0);
+            const enriched = candidates.map(c => {
+                const count = votesMap[c.id] || 0;
+                const percentage = totalVotes > 0 ? ((count / totalVotes) * 100) : 0;
+                return {
+                    ...c,
+                    votes: count,
+                    percentage: percentage
+                };
+            });
+
+            // Sort descending by votes, then ascending by candidate id
+            enriched.sort((a, b) => {
+                if (b.votes !== a.votes) return b.votes - a.votes;
+                return a.id - b.id;
+            });
+
+            return { totalVotes, sortedCandidates: enriched };
+        }
+
+        function renderAdminDashboard() {
+            const { totalVotes, sortedCandidates } = getSortedResults();
+            const targetDpt = 29;
+            const participationRate = Math.min(100, ((totalVotes / targetDpt) * 100)).toFixed(1);
+
+            // KPI Cards
+            document.getElementById('statTotalVotes').textContent = totalVotes.toLocaleString('id-ID');
+            document.getElementById('statRegisteredVoters').textContent = votedRecords.length.toLocaleString('id-ID');
+            document.getElementById('statParticipation').textContent = `${participationRate}%`;
+            document.getElementById('logCountBadge').textContent = votedRecords.length;
+
+            if (totalVotes > 0 && sortedCandidates.length > 0) {
+                const top = sortedCandidates[0];
+                document.getElementById('statTopCandidate').textContent = `#${String(top.id).padStart(2, '0')} ${top.name}`;
+                document.getElementById('statTopCandidateVotes').textContent = `${top.votes} suara (${top.percentage.toFixed(1)}%)`;
+            } else {
+                document.getElementById('statTopCandidate').textContent = "Belum ada suara";
+                document.getElementById('statTopCandidateVotes').textContent = "0 suara (0%)";
+            }
+
+            // Render Ranking Table
+            const maxVotes = sortedCandidates.length > 0 ? Math.max(...sortedCandidates.map(c => c.votes), 1) : 1;
+            const rankingBody = document.getElementById('adminRankingTableBody');
+
+            rankingBody.innerHTML = sortedCandidates.map((cand, index) => {
+                const rank = index + 1;
+                const numFormatted = String(cand.id).padStart(2, '0');
+                const barWidth = totalVotes > 0 ? (cand.votes / maxVotes) * 100 : 0;
+
+                let rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs">${rank}</span>`;
+                if (rank === 1 && cand.votes > 0) {
+                    rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-extrabold text-xs border border-amber-300"><i class="fa-solid fa-crown"></i></span>`;
+                } else if (rank === 2 && cand.votes > 0) {
+                    rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-200 text-slate-700 font-extrabold text-xs">2</span>`;
+                } else if (rank === 3 && cand.votes > 0) {
+                    rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-orange-100 text-orange-700 font-extrabold text-xs">3</span>`;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4 text-center">${rankBadge}</td>
+                        <td class="py-3.5 px-4 font-mono font-bold text-slate-600">#${numFormatted}</td>
+                        <td class="py-3.5 px-4 font-bold text-slate-900">${cand.name}</td>
+                        <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-semibold">${cand.class}</span></td>
+                        <td class="py-3.5 px-4">
+                            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                                <div class="bg-gradient-to-r from-primary-600 to-indigo-500 h-2.5 rounded-full transition-all duration-500" style="width: ${barWidth}%"></div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-extrabold text-slate-900">${cand.votes}</td>
+                        <td class="py-3.5 px-4 text-right font-semibold text-primary-600">${cand.percentage.toFixed(1)}%</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Render Manage Candidates Table
+            const manageBody = document.getElementById('adminManageTableBody');
+            manageBody.innerHTML = candidates.map(cand => {
+                const numFormatted = String(cand.id).padStart(2, '0');
+                return `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="py-3 px-4 font-mono font-bold text-slate-600">#${numFormatted}</td>
+                        <td class="py-3 px-4 font-bold text-slate-900">${cand.name}</td>
+                        <td class="py-3 px-4 text-slate-600 font-medium">${cand.class}</td>
+                        <td class="py-3 px-4 text-slate-500 text-xs max-w-xs truncate">${cand.motto}</td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="openEditCandidateModal(${cand.id})" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-primary-50 text-slate-700 hover:text-primary-700 text-xs font-bold transition">
+                                <i class="fa-solid fa-pen-to-square mr-1"></i> Edit
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Render Voter Audit Logs
+            const logsBody = document.getElementById('adminLogsTableBody');
+            if (votedRecords.length === 0) {
+                logsBody.innerHTML = `
+                    <tr>
+                        <td colspan="3" class="py-8 text-center text-slate-400 text-sm">Belum ada pemilih yang mengirimkan suara.</td>
+                    </tr>
+                `;
+            } else {
+                logsBody.innerHTML = votedRecords.map(rec => `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="py-3 px-4 text-slate-600 text-xs font-mono">${formatDateTime(rec.timestamp)}</td>
+                        <td class="py-3 px-4 font-bold text-slate-800">${rec.voterId}</td>
+                        <td class="py-3 px-4">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
+                                <i class="fa-solid fa-check"></i> Suara Sah & Rahasia
+                            </span>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function switchAdminTab(tabName) {
+            const tabs = ['ranking', 'manage', 'logs'];
+            tabs.forEach(t => {
+                const sectionEl = document.getElementById(`adminTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                const btnEl = document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                
+                if (t === tabName) {
+                    sectionEl.classList.remove('hidden');
+                    btnEl.classList.add('border-primary-600', 'text-primary-600', 'font-bold');
+                    btnEl.classList.remove('border-transparent', 'text-slate-500', 'font-semibold');
+                } else {
+                    sectionEl.classList.add('hidden');
+                    btnEl.classList.remove('border-primary-600', 'text-primary-600', 'font-bold');
+                    btnEl.classList.add('border-transparent', 'text-slate-500', 'font-semibold');
+                }
+            });
+        }
+
+        // ==========================================
+        // EMAIL REPORT GENERATOR & DISPATCHER
+        // ==========================================
+        function buildEmailReportText() {
+            const { totalVotes, sortedCandidates } = getSortedResults();
+            const nowStr = new Date().toLocaleString('id-ID', {
+                weekday: 'long',
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            let lines = [];
+            lines.push("=================================================================");
+            lines.push("BERITA ACARA REKAPITULASI HASIL PEMILIHAN SISWA FAVORIT KELAS IX-B");
+            lines.push("=================================================================");
+            lines.push(`Kelas Pemilihan    : ${FIXED_CLASS}`);
+            lines.push(`Waktu Rekapitulasi : ${nowStr} WITA`);
+            lines.push(`Total Suara Masuk  : ${totalVotes} Suara`);
+            lines.push(`Jumlah Kandidat    : 29 Siswa (Kelas IX-B)`);
+            lines.push(`Status Kerahasiaan : Rahasia (Hanya dikirim ke Email Panitia)`);
+            lines.push("-----------------------------------------------------------------");
+            lines.push("PERINGKAT PEROLEHAN SUARA LENGKAP (29 KANDIDAT KELAS IX-B):");
+            lines.push("-----------------------------------------------------------------");
+
+            sortedCandidates.forEach((c, idx) => {
+                const rank = String(idx + 1).padStart(2, '0');
+                const noUrut = String(c.id).padStart(2, '0');
+                const pct = c.percentage.toFixed(1).padStart(5, ' ');
+                lines.push(`${rank}. [No.${noUrut}] ${c.name} (${FIXED_CLASS}) -> ${c.votes} suara (${pct}%)`);
+            });
+
+            lines.push("-----------------------------------------------------------------");
+            if (totalVotes > 0) {
+                const winner = sortedCandidates[0];
+                lines.push(`PEMENANG SEMENTARA/AKHIR: ${winner.name} (${FIXED_CLASS}) dengan ${winner.votes} suara.`);
+            } else {
+                lines.push("Catatan: Belum ada suara yang masuk saat laporan ini dibuat.");
+            }
+            lines.push("=================================================================");
+            lines.push("Dokumen ini dibuat secara otomatis oleh Sistem E-Voting Kelas IX-B.");
+
+            return lines.join("\n");
+        }
+
+        function sendResultsToEmail() {
+            const emailInput = document.getElementById('adminEmailInput').value.trim();
+            if (!emailInput || !emailInput.includes('@')) {
+                showToast("Masukkan alamat email tujuan yang valid terlebih dahulu!", "warning");
+                document.getElementById('adminEmailInput').focus();
+                return;
+            }
+
+            const reportText = buildEmailReportText();
+            const subject = encodeURIComponent("Rekapitulasi Resmi Hasil Pemilihan Siswa Favorit Kelas IX-B (29 Kandidat)");
+            const body = encodeURIComponent(reportText);
+            const mailtoUrl = `mailto:${encodeURIComponent(emailInput)}?subject=${subject}&body=${body}`;
+
+            // Populate Email Modal Preview
+            document.getElementById('modalTargetEmail').textContent = emailInput;
+            document.getElementById('emailReportPreviewText').textContent = reportText;
+            document.getElementById('mailtoActionLink').href = mailtoUrl;
+
+            // Update status indicator
+            const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('lastEmailSentStatus').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> Laporan disiapkan untuk <strong>${emailInput}</strong> (${nowTime})`;
+
+            const modal = document.getElementById('emailReportModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            showToast(`Laporan hasil voting berhasil disusun untuk ${emailInput}!`, "success");
+        }
+
+        function closeEmailReportModal() {
+            const modal = document.getElementById('emailReportModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyReportToClipboard() {
+            const reportText = buildEmailReportText();
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = reportText;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast("Laporan lengkap 29 kandidat berhasil disalin ke clipboard!", "success");
+            } catch (err) {
+                showToast("Gagal menyalin teks laporan.", "error");
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        // ==========================================
+        // ADMIN UTILITIES: EDIT, DEMO VOTES & RESET
+        // ==========================================
+        function openEditCandidateModal(candId) {
+            const cand = candidates.find(c => c.id === candId);
+            if (!cand) return;
+
+            document.getElementById('editCandId').value = cand.id;
+            document.getElementById('editCandNum').textContent = String(cand.id).padStart(2, '0');
+            document.getElementById('editCandName').value = cand.name;
+            document.getElementById('editCandClass').value = cand.class;
+            document.getElementById('editCandMotto').value = cand.motto;
+
+            const modal = document.getElementById('editCandidateModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditCandidateModal() {
+            const modal = document.getElementById('editCandidateModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveCandidateEdit(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('editCandId').value, 10);
+            const name = document.getElementById('editCandName').value.trim();
+            const motto = document.getElementById('editCandMotto').value.trim();
+
+            const index = candidates.findIndex(c => c.id === id);
+            if (index !== -1) {
+                candidates[index] = { ...candidates[index], name, class: FIXED_CLASS, motto };
+                saveStateToStorage();
+                renderAdminDashboard();
+                closeEditCandidateModal();
+                showToast(`Data kandidat #${String(id).padStart(2, '0')} berhasil diperbarui.`, "success");
+            }
+        }
+
+        function simulateSampleVotes() {
+            const baseNis = 20260000 + Math.floor(Math.random() * 9000);
+            for (let i = 0; i < 25; i++) {
+                const randomCandId = Math.floor(Math.random() * 29) + 1;
+                votesMap[randomCandId] = (votesMap[randomCandId] || 0) + 1;
+                votedRecords.unshift({
+                    voterId: `NIS-${baseNis + i}`,
+                    timestamp: new Date().toISOString()
+                });
+            }
+            saveStateToStorage();
+            renderAdminDashboard();
+            showToast("+25 suara simulasi berhasil ditambahkan ke rekapitulasi.", "success");
+        }
+
+        function openResetModal() {
+            const modal = document.getElementById('resetDataModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('resetDataModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeResetData() {
+            candidates.forEach(c => { votesMap[c.id] = 0; });
+            votedRecords = [];
+            deviceVoteStatus = null;
+            saveStateToStorage();
+            closeResetModal();
+            updateUIState();
+            renderAdminDashboard();
+            showToast("Seluruh data perolehan suara dan status pemilih telah direset ke 0.", "info");
+        }
+
+        // Start App on DOM Ready
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
